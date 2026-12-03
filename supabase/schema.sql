@@ -57,7 +57,8 @@ do $$ declare t text; begin
     execute format('drop policy if exists family_read on public.%I', t);
     execute format('drop policy if exists own_insert on public.%I', t);
     execute format('drop policy if exists own_update on public.%I', t);
-    execute format('create policy family_read on public.%I for select to authenticated using (true)', t);
+    -- Only gym accounts (with a profile) can read; other accounts in this project (Home Security) see nothing.
+    execute format('create policy family_read on public.%I for select to authenticated using (public.my_profile() <> %L)', t, '');
     execute format('create policy own_insert on public.%I for insert to authenticated with check (profile = public.my_profile())', t);
     execute format('create policy own_update on public.%I for update to authenticated using (profile = public.my_profile()) with check (profile = public.my_profile())', t);
   end loop;
